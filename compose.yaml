@@ -11,6 +11,8 @@ services:
       - keycloak_data:/opt/keycloak/data
     environment:
       KC_HTTP_ENABLED: "true"
+      KEYCLOAK_ADMIN: "admin"
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Run python3 scripts/setup-local-secrets.py}
     networks:
       - security-lab
 volumes:
