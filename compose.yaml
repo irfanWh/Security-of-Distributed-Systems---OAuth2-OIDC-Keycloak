@@ -1,0 +1,20 @@
+name: security-oauth2-tp
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:19.0.3
+    platform: linux/amd64
+    restart: unless-stopped
+    command: ["start-dev"]
+    ports:
+      - "127.0.0.1:8180:8080"
+    volumes:
+      - keycloak_data:/opt/keycloak/data
+    environment:
+      KC_HTTP_ENABLED: "true"
+    networks:
+      - security-lab
+volumes:
+  keycloak_data:
+networks:
+  security-lab:
+    driver: bridge
