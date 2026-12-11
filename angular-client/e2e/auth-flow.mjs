@@ -90,6 +90,17 @@ try {
     fullPage: true, animations: 'disabled',
   });
   console.log('PASS responsive mobile view and persisted in-memory API data');
+
+  await admin.page.setViewportSize({ width: 1440, height: 960 });
+  await admin.page.getByRole('button', { name: 'Se déconnecter' }).click();
+  await admin.page.waitForTimeout(1600);
+  await admin.page.locator('#username').waitFor({ timeout: 15000 });
+  assert.match(admin.page.url(), /\/realms\/security-lab\/protocol\/openid-connect\/auth/);
+  await admin.page.screenshot({
+    path: path.join(screenshotDir, 'step16-logout-login-required.png'),
+    animations: 'disabled',
+  });
+  console.log('PASS Keycloak logout invalidates browser session and returns to sign-in');
   await admin.context.close();
 
   console.log('ANGULAR_KEYCLOAK_PLAYWRIGHT_E2E_SUCCESS');

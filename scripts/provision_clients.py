@@ -10,7 +10,10 @@ entries = [
         "directAccessGrantsEnabled": False, "serviceAccountsEnabled": False,
         "redirectUris": ["http://localhost:4200/*", "http://127.0.0.1:4200/*"],
         "webOrigins": ["http://localhost:4200", "http://127.0.0.1:4200"],
-        "attributes": {"pkce.code.challenge.method": "S256"},
+        "attributes": {
+            "pkce.code.challenge.method": "S256",
+            "post.logout.redirect.uris": "http://127.0.0.1:4200/*##http://localhost:4200/*",
+        },
     },
     {
         "clientId": "postman-lab", "name": "Only for professor's Password Grant demonstration",

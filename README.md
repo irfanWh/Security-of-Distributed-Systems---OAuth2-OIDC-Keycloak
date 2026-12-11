@@ -44,3 +44,19 @@ PATH=/opt/homebrew/opt/node@24/bin:$PATH npm start -- --host 127.0.0.1 --port 42
 ```
 
 Voir [l'étape Angular](docs/STEP-15-ANGULAR.md) et les captures Playwright.
+
+## Livraison finale — 16 commits et tests de sécurité
+
+Les scripts reproductibles sont `scripts/run-lab.sh` (démarrage local)
+et `scripts/verify-lab.sh` (suite complète des tests) ; le rapport
+de vérification est [docs/STEP-16-FINAL-VALIDATION.md](docs/STEP-16-FINAL-VALIDATION.md).
+
+Un pipeline GitHub Actions dédié se trouve dans
+[.github/workflows/security-lab.yml](.github/workflows/security-lab.yml).
+Il exécute les scénarios avec identifiants temporaires générés par le
+runner, sans publier de secret. La réussite du pipeline doit être
+contrôlée séparément dans l'onglet Actions de GitHub.
+
+L'interface d'administration Keycloak 19 utilise une configuration
+explicite `post.logout.redirect.uris` permettant à Angular de terminer
+la session et revenir à la page de connexion sans erreur « Invalid redirect uri ».

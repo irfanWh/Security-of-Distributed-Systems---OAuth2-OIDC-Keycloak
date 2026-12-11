@@ -40,6 +40,10 @@ checks = [
     ("anonymous customers", 8889, "/api/customers", "GET", None, None, 401),
     ("anonymous products", 8889, "/api/products", "GET", None, None, 401),
     ("invalid jwt", 8889, "/api/customers", "GET", "invalid.jwt.example", None, 401),
+    ("refresh token is not an API access token", 8889, "/api/customers", "GET",
+        normal["refresh_token"], None, 401),
+    ("tampered JWT rejected", 8889, "/api/customers", "GET",
+        viewer.split(".")[0] + "." + viewer.split(".")[1] + ".invalidsignature", None, 401),
     ("viewer customers", 8889, "/api/customers", "GET", viewer, None, 200),
     ("viewer products", 8889, "/api/products", "GET", viewer, None, 200),
     ("viewer cannot create", 8889, "/api/customers", "POST", viewer,
@@ -57,6 +61,7 @@ checks = [
         {"name": "Denied", "price": 20}, 403),
     ("master realm token rejected", 8889, "/api/customers", "GET",
         admin_token(), None, 401),
+    ("unsupported method blocked", 8889, "/api/customers", "DELETE", operator, None, 403),
 ]
 
 for label, port, path, method, token, payload, expected in checks:

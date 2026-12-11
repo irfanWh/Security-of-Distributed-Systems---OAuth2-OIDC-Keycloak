@@ -1,0 +1,105 @@
+name: OAuth2 OIDC Security Lab CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-security-lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      KEYCLOAK_PLATFORM: linux/amd64
+      CI: "true"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Install Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: angular-client/package-lock.json
+
+      - name: Test and package the three Spring microservices
+        run: mvn -B -ntp clean verify
+
+      - name: Restore Angular dependencies and build the application
+        working-directory: angular-client
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Generate ephemeral lab passwords and check Compose
+        run: |
+          python3 scripts/setup-local-secrets.py
+          test -f .env
+          test "$(stat -c '%a' .env)" = "600"
+          docker compose config --quiet
+          command -v lsof
+
+      - name: Start isolated Keycloak 19
+        run: |
+          docker compose up -d keycloak
+          python3 scripts/wait_keycloak.py
+
+      - name: Provision the realm, three clients, demo identities and roles
+        run: |
+          python3 scripts/admin_check.py
+          python3 scripts/create_realm.py
+          python3 scripts/provision_clients.py
+          python3 scripts/provision_users.py
+          python3 scripts/provision_roles.py
+          python3 scripts/assign_roles.py
+          python3 scripts/configure_api_audience.py
+          python3 scripts/configure_token_policy.py
+
+      - name: Verify all three OAuth2 grant types and token settings
+        run: |
+          python3 scripts/test_password_grant.py
+          python3 scripts/inspect_jwt_claims.py
+          python3 scripts/test_refresh_token.py
+          python3 scripts/test_client_credentials.py
+          python3 scripts/test_token_policy.py
+
+      - name: Start Spring microservices and verify JWT/RBAC
+        run: |
+          python3 scripts/start_services.py
+          python3 scripts/verify_spring_security.py
+
+      - name: Run browser tests for login, viewer permissions, admin and logout
+        working-directory: angular-client
+        env:
+          CHROME_EXECUTABLE_PATH: /usr/bin/google-chrome
+        run: |
+          test -x "$CHROME_EXECUTABLE_PATH"
+          python3 ../scripts/start_services.py --angular
+          npm run e2e
+
+      - name: Upload synthetic screenshot evidence
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-lab-e2e-screenshots
+          path: docs/screenshots/step15-*.png
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Clean up Keycloak and ephemeral credentials
+        if: always()
+        run: |
+          docker compose down --remove-orphans || true
+          rm -f .env
