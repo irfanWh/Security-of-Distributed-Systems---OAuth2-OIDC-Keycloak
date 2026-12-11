@@ -7,6 +7,9 @@ import secrets
 root = Path(__file__).resolve().parent.parent
 env = root / ".env"
 if env.exists():
+    if env.is_symlink() or not env.is_file():
+        raise SystemExit("Expected a regular local .env file")
+    env.chmod(0o600)
     print("Private .env already exists; preserving all credentials.")
 else:
     passwords = {

@@ -61,6 +61,14 @@ checks = [
         {"name": "Denied", "price": 20}, 403),
     ("master realm token rejected", 8889, "/api/customers", "GET",
         admin_token(), None, 401),
+    ("admin invalid customer rejected", 8889, "/api/customers", "POST", operator,
+        {"name": "", "city": "Test"}, 400),
+    ("admin invalid product rejected", 8889, "/api/products", "POST", operator,
+        {"name": "Invalid", "price": -1}, 400),
+    ("direct customer USER writes", 8081, "/api/customers", "POST", viewer,
+        {"name": "Denied", "city": "Test"}, 403),
+    ("direct inventory machine writes", 8082, "/api/products", "POST", service,
+        {"name": "Denied", "price": 20}, 403),
     ("unsupported method blocked", 8889, "/api/customers", "DELETE", operator, None, 403),
 ]
 
@@ -77,4 +85,11 @@ code, headers, body = call(8889, "/api/customers", "OPTIONS", headers={
 assert code in (200, 204), (code, body)
 assert headers.get("Access-Control-Allow-Origin") == "http://127.0.0.1:4200", headers
 print("PASS cross-origin preflight", code)
+code, headers, _ = call(8889, "/api/customers", "OPTIONS", headers={
+    "Origin": "http://untrusted.example",
+    "Access-Control-Request-Method": "GET",
+    "Access-Control-Request-Headers": "authorization",
+})
+assert code == 403 and not headers.get("Access-Control-Allow-Origin"), code
+print("PASS untrusted cross-origin preflight rejected", code)
 print("SPRING_SECURITY_E2E_ALL_CHECKS_PASSED")

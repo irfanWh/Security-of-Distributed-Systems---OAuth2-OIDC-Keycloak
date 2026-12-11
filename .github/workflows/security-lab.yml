@@ -15,7 +15,6 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
-      KEYCLOAK_PLATFORM: linux/amd64
       CI: "true"
     steps:
       - uses: actions/checkout@v4
@@ -94,7 +93,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: security-lab-e2e-screenshots
-          path: docs/screenshots/step15-*.png
+          path: angular-client/test-results/screenshots/*.png
           if-no-files-found: error
           retention-days: 7
 

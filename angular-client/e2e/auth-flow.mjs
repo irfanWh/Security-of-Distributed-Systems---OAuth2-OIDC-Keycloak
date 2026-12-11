@@ -5,15 +5,15 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 
 const project = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const screenshotDir = path.join(project, 'docs/screenshots');
+const screenshotDir = path.join(project, 'angular-client/test-results/screenshots');
 mkdirSync(screenshotDir, { recursive: true });
 const credentials = Object.fromEntries(
   readFileSync(path.join(project, '.env'), 'utf8')
     .trim().split('\n').map(line => line.trim().split(/=(.*)/s).slice(0, 2)),
 );
-const root = process.env.SECURITY_APP_URL || 'http://127.0.0.1:4200';
+const root = 'http://127.0.0.1:4200';
 const executablePath = process.env.CHROME_EXECUTABLE_PATH ||
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+  (process.platform === 'darwin' ? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome' : '/usr/bin/google-chrome');
 const browser = await chromium.launch({
   headless: true, executablePath,
   args: ['--no-first-run', '--disable-gpu', '--disable-dev-shm-usage'],
@@ -42,7 +42,7 @@ async function signIn(username, password, label) {
     throw error;
   }
   await page.locator('.metric-card strong').first().waitFor({ timeout: 15000 });
-  await page.waitForFunction(() => document.querySelectorAll('.name-cell').length >= 2, { timeout: 25000 });
+  await page.waitForFunction(() => document.querySelectorAll('.name-cell').length >= 2, undefined, { timeout: 25000 });
   assert.equal(errors.length, 0, 'Unexpected Angular client JS errors');
   return { context, page };
 }
@@ -75,7 +75,7 @@ try {
   await admin.page.getByLabel('Nom du produit').fill('Playwright Demo Product');
   await admin.page.getByLabel('Prix (DH)').fill('149.99');
   await admin.page.getByRole('button', { name: /Créer le produit/ }).click();
-  await admin.page.getByRole('status').filter({ hasText: 'créé avec succès' }).waitFor({ timeout: 15000 });
+  await admin.page.getByRole('status').filter({ hasText: 'Produit « Playwright Demo Product » créé avec succès' }).waitFor({ timeout: 15000 });
   console.log('PASS ADMIN creates protected product via JWT and Gateway');
   await admin.page.screenshot({
     path: path.join(screenshotDir, 'step15-admin-creation.png'),

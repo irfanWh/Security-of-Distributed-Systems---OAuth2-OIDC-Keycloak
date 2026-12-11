@@ -109,6 +109,7 @@ ne contiennent aucune donnée réelle.
   retour à l'authentification après logout.
 
 Captures depuis Chrome/Playwright, données purement fictives.
+Les nouvelles exécutions écrivent dans `angular-client/test-results/screenshots/` sans modifier les preuves versionnées.
 Les scénarios JWT et rôles sont vérifiés par des scripts qui
 ne publient pas de vrais tokens dans les captures.
 
@@ -146,3 +147,21 @@ Ce projet est un **laboratoire local**, pas un produit sécurisé en production 
 - Le rôle dans Angular ne constitue pas une frontière de sécurité :
   Gateway et microservices vérifient indépendamment le JWT.
 - Un token expiré est refusé côté serveur, même si le frontend le conserve.
+
+## Revue avant remise — 11 décembre 2026
+
+Une nouvelle exécution complète de `scripts/verify-lab.sh` a réussi après
+correction de la gestion des erreurs de validation Spring : les requêtes
+ADMIN invalides renvoient HTTP 400 (et non 403). Seuls les dispatches
+internes ERROR sont autorisés ; les règles RBAC des API restent identiques.
+
+La revue ajoute également des tests de refus des écritures directes et
+des origines CORS non autorisées, corrige l'attente Playwright du produit
+créé, isole les nouvelles captures des preuves versionnées, et rend
+Docker Compose indépendant de l'architecture du poste.
+
+Résultats locaux : 3 tests unitaires Java, 23 contrôles HTTP d'intégration,
+6 scénarios navigateur, compilation Angular et tests des flux OAuth2
+réussis. `npm audit --omit=dev` n'a signalé aucune vulnérabilité dans les
+dépendances frontend de production lors de cette vérification. Cela ne
+constitue pas un audit exhaustif de sécurité de Keycloak ou du backend.

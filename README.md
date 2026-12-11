@@ -11,6 +11,8 @@ token ou secret ne doit être versionné. Une interface sécurisée pour navigat
 devra utiliser Authorization Code + **PKCE** et non le flux Password Grant.
 Le flux Password Grant sera utilisé uniquement dans Postman selon les consignes.
 
+Docker Compose sélectionne automatiquement l’image adaptée à l’architecture du moteur Docker (ARM64 ou AMD64).
+
 Le TP Keycloak 19 est local : cette version n'est plus corrigée en sécurité.
 Ne jamais exposer ses ports sur Internet.
 
@@ -45,11 +47,13 @@ PATH=/opt/homebrew/opt/node@24/bin:$PATH npm start -- --host 127.0.0.1 --port 42
 
 Voir [l'étape Angular](docs/STEP-15-ANGULAR.md) et les captures Playwright.
 
-## Livraison finale — 16 commits et tests de sécurité
+## Livraison finale — 16 étapes et tests de sécurité
 
 Les scripts reproductibles sont `scripts/run-lab.sh` (démarrage local)
 et `scripts/verify-lab.sh` (suite complète des tests) ; le rapport
 de vérification est [docs/STEP-16-FINAL-VALIDATION.md](docs/STEP-16-FINAL-VALIDATION.md).
+
+Les captures de référence sont conservées dans `docs/screenshots/`. Les nouvelles captures des tests sont générées dans `angular-client/test-results/screenshots/` (ignoré par Git).
 
 Un pipeline GitHub Actions dédié se trouve dans
 [.github/workflows/security-lab.yml](.github/workflows/security-lab.yml).
