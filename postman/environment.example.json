@@ -1,0 +1,40 @@
+{
+  "id": "local-template-only",
+  "name": "ENSET Keycloak 19 (fill privately)",
+  "values": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8180",
+      "enabled": true
+    },
+    {
+      "key": "realm",
+      "value": "security-lab",
+      "enabled": true
+    },
+    {
+      "key": "username",
+      "value": "student.user",
+      "enabled": true
+    },
+    {
+      "key": "password",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    },
+    {
+      "key": "client_secret",
+      "value": "",
+      "enabled": true,
+      "type": "secret"
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

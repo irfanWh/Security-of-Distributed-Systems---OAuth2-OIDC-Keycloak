@@ -1,0 +1,73 @@
+{
+  "info": {
+    "name": "ENSET OAuth2 OIDC Keycloak 19 Security Lab",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "TP Postman OAuth2/OIDC. No secrets or actual tokens committed."
+  },
+  "item": [
+    {
+      "name": "9A - Password Grant (demonstration only)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "password",
+              "type": "text"
+            },
+            {
+              "key": "client_id",
+              "value": "postman-lab",
+              "type": "text"
+            },
+            {
+              "key": "username",
+              "value": "{{username}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{password}}",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/realms/{{realm}}/protocol/openid-connect/token",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "realms",
+            "{{realm}}",
+            "protocol",
+            "openid-connect",
+            "token"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Password Grant HTTP 200',()=>pm.response.to.have.status(200));",
+              "const body=pm.response.json();",
+              "pm.test('Access and refresh token',()=>pm.expect(body.access_token && body.refresh_token).to.be.ok);",
+              "// Tokens are not stored in the collection or exported environments."
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

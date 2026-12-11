@@ -39,6 +39,7 @@ build/
 *.secret
 *.token
 *.jwt
+postman/environment.local.json
 **/.angular/
 **/node_modules/
 **/dist/
