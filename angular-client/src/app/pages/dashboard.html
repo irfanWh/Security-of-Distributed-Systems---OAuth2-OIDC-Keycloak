@@ -1,0 +1,105 @@
+<section class="page-heading">
+  <div class="page-heading__copy">
+    <div class="eyebrow"><span></span> TABLEAU DE BORD</div>
+    <h1>Bonjour, bienvenue sur AuthLab <span aria-hidden="true">✳</span></h1>
+    <p>Une expérience unifiée pour explorer l'authentification et les accès aux microservices.</p>
+  </div>
+  <button class="btn btn--light" type="button" (click)="reload()" [disabled]="loading">
+    <span aria-hidden="true">↻</span> Actualiser
+  </button>
+</section>
+
+<section class="hero-card">
+  <div class="hero-card__pattern" aria-hidden="true">✳</div>
+  <span class="hero-card__eyebrow">ARCHITECTURE DE CONFIANCE</span>
+  <h2>Votre identité.<br/>Vos permissions.<br/><em>Notre priorité.</em></h2>
+  <p>Chaque appel API est authentifié avec Keycloak et vérifié par Spring Security.</p>
+  <div class="hero-card__tags">
+    <span>OAuth 2.0</span><span>OpenID Connect</span><span>JWT · RS256</span>
+  </div>
+</section>
+
+@if (error) {
+  <div class="notice notice--error" role="alert"><span aria-hidden="true">!</span>{{ error }}</div>
+}
+
+<section class="metrics" aria-label="Statistiques de sécurité">
+  <article class="metric-card">
+    <div class="metric-card__top"><span>CLIENTS DISPONIBLES</span><span class="metric-icon mint" aria-hidden="true">◈</span></div>
+    <strong>{{ loading ? '—' : customers.length }}</strong>
+    <div class="metric-card__foot"><span class="trend">↗</span> Customer Service · 8081</div>
+  </article>
+  <article class="metric-card">
+    <div class="metric-card__top"><span>PRODUITS DISPONIBLES</span><span class="metric-icon violet" aria-hidden="true">◇</span></div>
+    <strong>{{ loading ? '—' : products.length }}</strong>
+    <div class="metric-card__foot"><span class="trend">↗</span> Inventory Service · 8082</div>
+  </article>
+  <article class="metric-card">
+    <div class="metric-card__top"><span>VOTRE NIVEAU D'ACCÈS</span><span class="metric-icon amber" aria-hidden="true">✦</span></div>
+    <strong class="metric-role">{{ canEdit ? 'Admin' : 'Viewer' }}</strong>
+    <div class="metric-card__foot">Accès contrôlé par Keycloak</div>
+  </article>
+</section>
+
+<div class="section-grid">
+  <section class="surface-panel">
+    <div class="panel-heading">
+      <div><span class="panel-eyebrow">MICROSERVICE 01</span><h3>Comptes clients</h3></div>
+      <span class="panel-count">{{ customers.length }} clients</span>
+    </div>
+    @if (loading) {
+      <p class="empty-state">Chargement sécurisé…</p>
+    } @else if (customers.length === 0) {
+      <p class="empty-state">Aucun client disponible.</p>
+    } @else {
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead><tr><th>CLIENT</th><th>VILLE</th><th>STATUT</th></tr></thead>
+          <tbody>
+            @for (customer of customers; track customer.id) {
+              <tr>
+                <td><div class="name-cell"><span class="list-avatar">{{ customer.name.slice(0,1).toUpperCase() }}</span>{{ customer.name }}</div></td>
+                <td>{{ customer.city }}</td>
+                <td><span class="table-status"><i></i> Actif</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+  <section class="surface-panel">
+    <div class="panel-heading">
+      <div><span class="panel-eyebrow">MICROSERVICE 02</span><h3>Catalogue produits</h3></div>
+      <span class="panel-count">{{ products.length }} produits</span>
+    </div>
+    @if (loading) {
+      <p class="empty-state">Chargement sécurisé…</p>
+    } @else if (products.length === 0) {
+      <p class="empty-state">Aucun produit disponible.</p>
+    } @else {
+      <div class="product-list">
+        @for (product of products; track product.id) {
+          <div class="product-item">
+            <div class="product-item__icon" aria-hidden="true">▧</div>
+            <div class="product-item__info"><strong>{{ product.name }}</strong><small>ID {{ product.id }}</small></div>
+            <strong class="product-item__price">{{ product.price | number:'1.2-2' }} DH</strong>
+          </div>
+        }
+      </div>
+    }
+  </section>
+</div>
+
+<section class="bottom-banner">
+  <div class="bottom-banner__icon" aria-hidden="true">✓</div>
+  <div>
+    <strong>Contrôles de sécurité actifs</strong>
+    <p>Les API refusent les accès non authentifiés et les actions sans autorisation adaptée.</p>
+  </div>
+  @if (canEdit) {
+    <a routerLink="/admin" class="banner-action">Gérer les ressources <span aria-hidden="true">↗</span></a>
+  } @else {
+    <span class="readonly-tag">Mode consultation</span>
+  }
+</section>

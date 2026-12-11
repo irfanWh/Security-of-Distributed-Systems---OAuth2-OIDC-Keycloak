@@ -1,0 +1,51 @@
+<section class="page-heading">
+  <div class="page-heading__copy">
+    <div class="eyebrow"><span></span> ESPACE ADMINISTRATEUR</div>
+    <h1>Gérer les ressources <span aria-hidden="true">✳</span></h1>
+    <p>Ces opérations sont réservées au rôle <strong>LAB_ADMIN</strong>. L'API vérifie votre JWT pour chaque écriture.</p>
+  </div>
+  <span class="role-banner">✦ LAB_ADMIN</span>
+</section>
+
+@if (message) { <div class="notice notice--success" role="status">✓ {{ message }}</div> }
+@if (error) { <div class="notice notice--error" role="alert">! {{ error }}</div> }
+
+<div class="admin-grid">
+  <section class="surface-panel form-panel">
+    <div class="form-panel__symbol mint" aria-hidden="true">◈</div>
+    <span class="panel-eyebrow">CUSTOMER SERVICE · POST /API/CUSTOMERS</span>
+    <h2>Ajouter un client</h2>
+    <p>Créez un client fictif pour tester le contrôle des droits administrateurs.</p>
+    <form (ngSubmit)="saveCustomer()" #customerForm="ngForm">
+      <label for="client-name">Nom complet</label>
+      <input id="client-name" name="clientName" [(ngModel)]="customerName" placeholder="Ex. Démo ENSET" maxlength="80" required />
+      <label for="client-city">Ville</label>
+      <input id="client-city" name="customerCity" [(ngModel)]="customerCity" placeholder="Ex. Casablanca" maxlength="80" required />
+      <button class="btn btn--primary" type="submit" [disabled]="customerForm.invalid || savingCustomer">
+        {{ savingCustomer ? 'Enregistrement…' : 'Créer le client' }} <span>↗</span>
+      </button>
+    </form>
+  </section>
+
+  <section class="surface-panel form-panel">
+    <div class="form-panel__symbol violet" aria-hidden="true">◇</div>
+    <span class="panel-eyebrow">INVENTORY SERVICE · POST /API/PRODUCTS</span>
+    <h2>Ajouter un produit</h2>
+    <p>Une opération d'écriture protégée par Spring Security.</p>
+    <form (ngSubmit)="saveProduct()" #productForm="ngForm">
+      <label for="product-name">Nom du produit</label>
+      <input id="product-name" name="productName" [(ngModel)]="productName" placeholder="Ex. Ordinateur de démonstration" required />
+      <label for="product-price">Prix (DH)</label>
+      <input id="product-price" name="productPrice" [(ngModel)]="productPrice" type="number" step="0.01" min="0.01" placeholder="Ex. 499.00" required />
+      <button class="btn btn--primary" type="submit" [disabled]="productForm.invalid || savingProduct">
+        {{ savingProduct ? 'Enregistrement…' : 'Créer le produit' }} <span>↗</span>
+      </button>
+    </form>
+  </section>
+</div>
+<section class="bottom-banner bottom-banner--admin">
+  <div class="bottom-banner__icon" aria-hidden="true">✦</div>
+  <div><strong>Protection serveur indépendante de l'interface</strong>
+    <p>Masquer un bouton dans Angular ne suffit pas. Les deux microservices rejettent aussi HTTP 403 si le JWT n'a pas LAB_ADMIN.</p>
+  </div>
+</section>

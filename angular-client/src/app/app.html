@@ -1,0 +1,64 @@
+<div class="app-layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand__logo" aria-hidden="true">a<span>.</span></div>
+      <div class="brand__wordmark">
+        <strong>AuthLab</strong>
+        <small>ENSET SECURITY</small>
+      </div>
+    </div>
+
+    <div class="sidebar__label">ESPACE DE TRAVAIL</div>
+    <nav class="sidebar__nav" aria-label="Navigation principale">
+      <a routerLink="/" [routerLinkActiveOptions]="{ exact: true }" routerLinkActive="active">
+        <span class="nav-icon" aria-hidden="true">◈</span>
+        <span>Vue d'ensemble</span>
+      </a>
+      @if (isAdmin) {
+        <a routerLink="/admin" routerLinkActive="active">
+          <span class="nav-icon" aria-hidden="true">⊞</span>
+          <span>Administration</span>
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar__bottom">
+      <div class="security-note">
+        <span class="security-note__symbol" aria-hidden="true">✦</span>
+        <strong>Protected by Keycloak</strong>
+        <span>OIDC · Authorization Code · PKCE</span>
+      </div>
+      <div class="sidebar__profile">
+        <span class="avatar">{{ initials }}</span>
+        <div class="profile-info">
+          <strong>{{ username }}</strong>
+          <small>{{ role }}</small>
+        </div>
+        <button class="icon-signout" type="button" (click)="signOut()" aria-label="Se déconnecter" title="Déconnexion Keycloak">
+          ↗
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="topbar">
+      <div class="topbar__breadcrumb">
+        <span>Security Lab</span><span class="breadcrumb-slash">/</span>
+        <span class="breadcrumb-current">Workspace</span>
+      </div>
+      <div class="topbar__actions">
+        <span class="status-chip"><i></i> Session protégée</span>
+        <span class="topbar__avatar">{{ initials }}</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+    <footer class="app-footer">
+      <span>AuthLab · Démonstration académique ENSET</span>
+      <span>Keycloak 19 · OAuth2 / OpenID Connect</span>
+    </footer>
+  </div>
+</div>

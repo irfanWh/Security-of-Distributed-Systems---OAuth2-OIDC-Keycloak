@@ -29,3 +29,18 @@ Pour configurer l'audience Keycloak et démarrer les services, suivre
 `mvn test` compile les trois modules. Le script
 `python3 scripts/verify_spring_security.py` teste les HTTP 401, 403,
 200 et 201 avec les tokens réels de Keycloak. Aucun JWT n'est versionné.
+
+## Angular 20 — authentification navigateur avec PKCE
+
+Le dossier `angular-client/` contient une application responsive avec
+connexion Keycloak, lecture des données, navigation par rôle et formulaires
+d'administration protégés par RBAC. Son code utilise
+**Authorization Code + PKCE S256**, pas le Password Grant du TP Postman.
+
+```bash
+cd angular-client
+PATH=/opt/homebrew/opt/node@24/bin:$PATH npm ci
+PATH=/opt/homebrew/opt/node@24/bin:$PATH npm start -- --host 127.0.0.1 --port 4200
+```
+
+Voir [l'étape Angular](docs/STEP-15-ANGULAR.md) et les captures Playwright.
