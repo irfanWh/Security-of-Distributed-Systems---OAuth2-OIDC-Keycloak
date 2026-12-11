@@ -125,6 +125,63 @@
           }
         }
       ]
+    },
+    {
+      "name": "9D - Confidential Client Credentials",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "client_credentials",
+              "type": "text"
+            },
+            {
+              "key": "client_id",
+              "value": "service-lab",
+              "type": "text"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{client_secret}}",
+              "type": "text"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{baseUrl}}/realms/{{realm}}/protocol/openid-connect/token",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "realms",
+            "{{realm}}",
+            "protocol",
+            "openid-connect",
+            "token"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('M2M access token HTTP 200',()=>pm.response.to.have.status(200));",
+              "pm.test('Service account access token',()=>pm.expect(pm.response.json().access_token).to.be.ok);"
+            ]
+          }
+        }
+      ]
     }
   ]
 }
