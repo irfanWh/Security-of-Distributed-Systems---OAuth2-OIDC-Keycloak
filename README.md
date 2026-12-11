@@ -15,3 +15,17 @@ Le TP Keycloak 19 est local : cette version n'est plus corrigée en sécurité.
 Ne jamais exposer ses ports sur Internet.
 
 Voir [installation](docs/STEP-01-INSTALL.md).
+
+## Partie 2 — Spring Security et architecture distribuée
+
+Après les **13 étapes Keycloak/Postman**, trois modules Java sont présents
+dans `backend/` : `customer-service` (8081), `inventory-service` (8082)
+et `gateway-service` (8889). Le port Gateway 8889 évite de perturber
+un autre projet déjà actif sur le Mac.
+
+Pour configurer l'audience Keycloak et démarrer les services, suivre
+[le guide Spring sécurisé](docs/STEP-14-SPRING.md).
+
+`mvn test` compile les trois modules. Le script
+`python3 scripts/verify_spring_security.py` teste les HTTP 401, 403,
+200 et 201 avec les tokens réels de Keycloak. Aucun JWT n'est versionné.
